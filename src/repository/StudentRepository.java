@@ -30,6 +30,7 @@ public class StudentRepository {
 
         } catch (Exception e) {
             System.out.println("Error adding student to db");
+            e.printStackTrace();
         }
 
         return null;
@@ -56,6 +57,7 @@ public class StudentRepository {
 
         } catch (Exception e) {
             System.out.println("Error getting students list");
+            e.printStackTrace();
         }
 
         return students;

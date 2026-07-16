@@ -38,6 +38,7 @@ public class GradeRepository {
 
         } catch (Exception e) {
             System.out.println("Error adding grade");
+            e.printStackTrace();
         }
 
         return null;
@@ -83,8 +84,6 @@ public class GradeRepository {
                     );
                     result.computeIfAbsent(subject, key -> new ArrayList<>()).add(grade);
                 }
-            } catch (Exception e) {
-
             }
 
             if (!found) {
@@ -94,8 +93,33 @@ public class GradeRepository {
 
         } catch (SQLException e) {
             System.out.println("Error with getting student grades");
+            e.printStackTrace();
         }
 
         return result;
+    }
+
+    public void updateGrade(Connection connection, Grade grade, Grade newGrade) {
+        String query = """
+                UPDATE grades
+                SET grade = ?, grade_date = ?, description = ?
+                WHERE grade_id = ?
+                """;
+
+        try (PreparedStatement ps = connection.prepareStatement(query)) {
+            ps.setInt(1, newGrade.getGrade());
+            ps.setDate(2, newGrade.getGradeDate());
+            ps.setString(3, newGrade.getDescription());
+            ps.setInt(4, grade.getGradeId());
+
+            int updatedRows = ps.executeUpdate();
+
+            if (updatedRows == 0) {
+                System.out.println("There's no grade with such id");
+            }
+        } catch (SQLException e) {
+            System.out.println("Error changing grade");
+            e.printStackTrace();
+        }
     }
 }

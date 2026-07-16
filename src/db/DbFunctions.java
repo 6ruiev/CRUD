@@ -18,6 +18,7 @@ public class DbFunctions {
             System.out.println("Connection established");
         } catch (SQLException e) {
             System.out.println("Connection failed");
+            e.printStackTrace();
         }
 
         return connection;
@@ -37,7 +38,7 @@ public class DbFunctions {
             String createSubjectsTable = """
                     CREATE TABLE IF NOT EXISTS subjects (
                         subject_id SERIAL PRIMARY KEY,
-                        subject_name VARCHAR(50) NOT NULL UNIQUE
+                        subject_name VARCHAR(30) NOT NULL UNIQUE
                     );
                     """;
 
@@ -66,6 +67,7 @@ public class DbFunctions {
 
         } catch (Exception e) {
             System.out.println("Table creation failed");
+            e.printStackTrace();
         }
     }
 
@@ -81,6 +83,7 @@ public class DbFunctions {
             System.out.println("Tables dropped");
         } catch (Exception e) {
             System.out.println("Tables drop failed");
+            e.printStackTrace();
         }
     }
 }

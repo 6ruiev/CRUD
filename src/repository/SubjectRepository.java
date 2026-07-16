@@ -30,6 +30,7 @@ public class SubjectRepository {
 
         } catch (Exception e) {
             System.out.println("Error adding subject to db");
+            e.printStackTrace();
         }
 
         return null;
@@ -54,6 +55,7 @@ public class SubjectRepository {
             }
         } catch (Exception e) {
             System.out.println("Error getting subjects list");
+            e.printStackTrace();
         }
 
         return subjects;
