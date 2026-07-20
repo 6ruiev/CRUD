@@ -6,27 +6,19 @@ import java.sql.Statement;
 
 public class DbFunctions {
 
-    public Connection connectToDb() {
-        Connection connection = null;
+    public Connection connectToDb() throws SQLException {
 
         String url = System.getenv("DB_URL");
         String username = System.getenv("DB_USER");
         String password = System.getenv("DB_PASSWORD");
 
-        try {
-            connection = DriverManager.getConnection(url, username, password);
-            System.out.println("Connection established");
-        } catch (SQLException e) {
-            System.out.println("Connection failed");
-            e.printStackTrace();
-        }
+        Connection connection = DriverManager.getConnection(url, username, password);
+        System.out.println("Connection established");
 
         return connection;
     }
 
-    public void createTables(Connection connection) {
-        try (Statement statement = connection.createStatement()) {
-
+    public void createTables(Connection connection) throws SQLException {
             String createStudentsTable = """
                     CREATE TABLE IF NOT EXISTS students (
                         student_id SERIAL PRIMARY KEY,
@@ -47,31 +39,25 @@ public class DbFunctions {
                         grade_id SERIAL PRIMARY KEY,
                         student_id INT NOT NULL,
                         subject_id INT NOT NULL,
-                        grade SMALLINT NOT NULL CHECK (grade >= 0 AND grade <= 100),
+                        grade SMALLINT NOT NULL CHECK (grade BETWEEN 0 AND 100),
                         grade_date DATE DEFAULT CURRENT_DATE,
                         description  VARCHAR(80),
                         
-                        FOREIGN KEY (student_id) REFERENCES students(student_id),
-                        FOREIGN KEY (subject_id) REFERENCES subjects(subject_id)
+                        FOREIGN KEY (student_id) REFERENCES students(student_id) ON DELETE CASCADE,
+                        FOREIGN KEY (subject_id) REFERENCES subjects(subject_id) ON DELETE CASCADE
                     );
                     """;
 
-            statement.executeUpdate(createStudentsTable);
-            System.out.println("Students table created");
+            try (Statement statement = connection.createStatement()) {
+                statement.executeUpdate(createStudentsTable);
+                statement.executeUpdate(createSubjectsTable);
+                statement.executeUpdate(createGradesTable);
+            }
 
-            statement.executeUpdate(createSubjectsTable);
-            System.out.println("Subjects table created");
-
-            statement.executeUpdate(createGradesTable);
-            System.out.println("Grades table created");
-
-        } catch (Exception e) {
-            System.out.println("Table creation failed");
-            e.printStackTrace();
-        }
+            System.out.println("Database schema created successfully");
     }
 
-    public void deleteTables(Connection connection) {
+    public void deleteTables(Connection connection) throws SQLException {
         String query = """
                 DROP TABLE IF EXISTS grades;
                 DROP TABLE IF EXISTS subjects;
@@ -81,9 +67,6 @@ public class DbFunctions {
         try (Statement statement = connection.createStatement()){
             statement.executeUpdate(query);
             System.out.println("Tables dropped");
-        } catch (Exception e) {
-            System.out.println("Tables drop failed");
-            e.printStackTrace();
         }
     }
 }

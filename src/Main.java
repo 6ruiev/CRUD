@@ -5,6 +5,7 @@ import repository.SubjectRepository;
 import ui.MainMenuUI;
 
 import java.sql.Connection;
+import java.sql.SQLException;
 import java.util.*;
 
 public class Main {
@@ -15,6 +16,7 @@ public class Main {
 
         try (Connection connection = db.connectToDb()) {
 
+            db.createTables(connection);
             Scanner input = new Scanner(System.in);
 
             StudentRepository studentRepository = new StudentRepository();
@@ -25,7 +27,7 @@ public class Main {
 
             mainMenuUI.start();
 
-        } catch (Exception e) {
+        } catch (SQLException e) {
             System.out.println("Failed connection to DB");
             e.printStackTrace();
         }
